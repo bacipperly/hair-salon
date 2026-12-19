@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hair Salon">
+<title>Hair Salon</title>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game"></canvas>
+
+  <div id="salonUI">
+    <div id="camera" role="button" aria-label="Camera"></div>
+    <button id="shutter" class="round" aria-label="Take picture"></button>
+    <div id="tools"></div>
+    <div id="tray" hidden></div>
+    <button id="trash" class="round" aria-label="Delete everything"></button>
+    <button id="wallBtn" class="btn" aria-label="Photo wall"><span id="badge" hidden>0</span></button>
+    <button id="backBtn" class="btn small" aria-label="Choose a customer"></button>
+  </div>
+
+  <div id="flash"></div>
+
+  <div id="confirm" class="screen dim" hidden>
+    <div class="card-box">
+      <div class="big-q">Are you sure?</div>
+      <div class="confirm-row">
+        <button id="yesBtn" class="round yes" aria-label="Yes, delete everything"></button>
+        <button id="noBtn" class="round no" aria-label="No, keep it"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="title" class="screen">
+    <canvas id="titleArt" width="360" height="360"></canvas>
+    <h1>Hair Salon</h1>
+    <div class="byline">A game by Amelia</div>
+    <button id="playBtn" class="round play" aria-label="Play"></button>
+  </div>
+
+  <div id="choose" class="screen" hidden>
+    <button id="chooseBack" class="btn small corner" aria-label="Back to title"></button>
+    <div class="cards" id="cards"></div>
+  </div>
+
+  <div id="wall" class="screen" hidden>
+    <button id="wallBack" class="btn small corner" aria-label="Back to salon"></button>
+    <div class="wall-title" id="wallTitle"></div>
+    <div id="photoGrid"></div>
+  </div>
+</div>
+<script src="game.js?v=2"></script>
+</body>
+</html>
