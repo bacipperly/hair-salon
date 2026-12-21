@@ -1,0 +1,134 @@
+/* Hair Salon: styles. The stage is a fixed 820x1180 iPad-portrait board,
+   scaled to fit the window by game.js. */
+
+@font-face{
+  font-family:'Baloo 2';
+  src:url(fonts/baloo2-latin.woff2) format('woff2');
+  font-weight:400 800;
+  font-display:swap;
+}
+
+html,body{margin:0;height:100%;background:#3a2a3e;overflow:hidden;overscroll-behavior:none;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+body{display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',system-ui,sans-serif}
+#wrap{position:relative;width:820px;height:1180px;flex:none;transform-origin:center center}
+#stage{position:absolute;inset:0;overflow:hidden;border-radius:24px;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,rgba(0,0,0,0) 2px 90px),linear-gradient(180deg,#efe3d3 0%,#e2cfb9 100%)}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;color:inherit}
+button:focus{outline:none}
+button:focus-visible{outline:5px solid #7a5cff;outline-offset:3px}
+.hidden{display:none}
+
+/* ---------- the room ---------- */
+.shelf{position:absolute;left:0;right:0;top:880px;height:18px;background:linear-gradient(180deg,#f6efe6,#d9c4ab);box-shadow:0 4px 8px rgba(60,35,15,.18)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:282px;
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,0) 40%),repeating-linear-gradient(90deg,#b98b5f 0 116px,#8f6540 116px 119px),#b98b5f}
+.mirror{position:absolute;left:70px;top:255px;width:560px;height:600px;box-sizing:border-box;border:20px solid #c9a35f;border-radius:280px 280px 26px 26px;
+  background:linear-gradient(125deg,#e9f1f4 0%,#bfd1da 45%,#d7e4ea 60%,#a9bfcb 100%);box-shadow:inset 0 0 0 4px #e4c98f,0 14px 30px rgba(60,35,15,.25)}
+.glare{position:absolute;left:70px;top:40px;width:60px;height:380px;transform:rotate(18deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0));border-radius:30px}
+.bottles{position:absolute;left:30px;top:150px;display:flex;gap:10px;align-items:flex-end}
+.b1{width:30px;height:70px;border-radius:10px 10px 6px 6px;background:linear-gradient(90deg,#f08aa8,#ffc2d4)}
+.b2{width:26px;height:54px;border-radius:8px;background:linear-gradient(90deg,#7fb6d9,#c4e3f5)}
+.b3{width:32px;height:62px;border-radius:14px 14px 6px 6px;background:linear-gradient(90deg,#c9a35f,#f1d9a3)}
+.chair{position:absolute;left:150px;top:860px;width:400px;height:200px;border-radius:60px 60px 24px 24px;background:linear-gradient(90deg,#1f6f6c,#3fa39d 50%,#1f6f6c);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+
+/* ---------- camera ---------- */
+#camera{position:absolute;left:220px;top:30px;width:380px;height:200px;box-sizing:border-box;background:#fff;border:4px solid #3a2a3e;border-radius:40px;
+  box-shadow:0 10px 24px rgba(60,35,15,.2);display:flex;align-items:center;justify-content:center}
+.cambody{position:relative;width:230px;height:120px;margin-top:26px;background:linear-gradient(180deg,#ff8fb0,#f0668f);border:4px solid #3a2a3e;border-radius:22px;display:flex;align-items:center;justify-content:center}
+.camtop{position:absolute;left:84px;top:-38px;width:54px;height:34px;background:#ff8fb0;border:4px solid #3a2a3e;border-bottom:none;border-radius:12px 12px 0 0}
+.lens{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9fd3ff 0 18%,#2f5d8a 45%,#1b2f47 70%);border:4px solid #3a2a3e}
+#snap{position:absolute;right:-26px;top:-26px;width:84px;height:84px;border-radius:50%;border:4px solid #3a2a3e;background:#7ed99a;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 12px rgba(0,0,0,.18);padding:0;transition:transform .12s}
+#snap:active{transform:scale(.9)}
+
+/* ---------- customer ---------- */
+.custlayer{position:absolute;left:140px;top:637px;width:420px;height:483px;overflow:visible}
+#cust{touch-action:none;cursor:crosshair}
+#fx{pointer-events:none}
+
+/* ---------- buttons ---------- */
+.tool{width:66px;height:66px;border-radius:18px;border:4px solid #3a2a3e;background:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 5px 0 #d9c4ab;padding:0;transition:transform .12s}
+.tool svg{width:40px;height:40px;pointer-events:none}
+.tool.on{background:#ffe36e !important;transform:scale(1.12);box-shadow:0 5px 0 #c9a35f}
+.tool:active{transform:scale(.94)}
+.tool.on:active{transform:scale(1.06)}
+.big{width:78px;height:78px;border-radius:20px}
+.big svg{width:46px;height:46px}
+#right{position:absolute;right:22px;top:236px;display:flex;flex-direction:column;gap:10px}
+#newc{position:absolute;left:26px;top:30px;background:#e6f2ff}
+#brushBtn{position:absolute;left:26px;top:804px;background:#f1e4ff}
+#accBtn{position:absolute;left:26px;top:896px;background:#fff0f5}
+#grow{position:absolute;left:26px;top:988px;background:#e6f7ea;touch-action:none}
+#del{position:absolute;left:26px;bottom:14px;border-radius:50%;background:#ff8a7a}
+#wallbtn{position:absolute;right:22px;bottom:20px;background:#fff6d6}
+#wallbtn.bump{animation:bump .35s ease-out}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+/* ---------- pop-up pickers ---------- */
+.panel{position:absolute;left:110px;right:110px;top:560px;background:#fff;border:4px solid #3a2a3e;border-radius:28px;padding:16px;display:none;flex-wrap:wrap;gap:12px;
+  justify-content:center;box-shadow:0 10px 24px rgba(60,35,15,.25);z-index:5}
+.panel.show{display:flex}
+.pclose{position:absolute;right:-22px;top:-22px;width:60px;height:60px;border-radius:50%;border:4px solid #3a2a3e;background:#ff8a7a;padding:0;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.sw{width:58px;height:58px;border-radius:50%;border:4px solid #3a2a3e;padding:0}
+.sw.on{outline:5px solid #ffe36e;outline-offset:2px}
+.acc{width:96px;height:96px;border-radius:22px;border:4px solid #3a2a3e;background:#fff6d6;padding:0}
+.acc.on{background:#ffe36e}
+.acc svg{width:76px;height:76px;pointer-events:none}
+
+/* ---------- full-screen overlays ---------- */
+.overlay{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+  background:linear-gradient(180deg,#ffe3ec,#f1e4ff)}
+.overlay.show{display:flex}
+h1{margin:0;font-size:110px;line-height:1;color:#e0406f;text-shadow:0 6px 0 #fff}
+.by{font-size:40px;color:#3a2a3e;margin-top:-10px}
+.play{font-size:64px;font-weight:800;color:#fff;background:#7ed99a;border:6px solid #3a2a3e;border-radius:40px;padding:10px 70px;box-shadow:0 8px 0 #3a2a3e}
+.play:active{transform:translateY(4px);box-shadow:0 4px 0 #3a2a3e}
+.cards{display:grid;grid-template-columns:repeat(3,220px);gap:20px;max-height:1020px;overflow-y:auto;padding:6px 16px 20px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.card{width:220px;height:228px;border-radius:32px;border:5px solid #3a2a3e;background:#fff;padding:10px;box-shadow:0 8px 0 #d9c4ab}
+.card:active{transform:scale(.96)}
+.card svg{width:100%;height:100%;pointer-events:none}
+.who{font-size:56px;font-weight:800;color:#3a2a3e}
+
+/* ---------- wish bubble ---------- */
+#wish{position:absolute;left:300px;top:286px;width:250px;height:240px;z-index:2}
+#wishbox{position:absolute;inset:0;background:#fff;border:4px solid #3a2a3e;border-radius:60px;box-shadow:0 8px 18px rgba(60,35,15,.2);overflow:hidden}
+#wishbox svg{width:100%;height:100%}
+.tail{position:absolute;background:#fff;border:4px solid #3a2a3e;border-radius:50%}
+.tail.t1{left:60px;top:250px;width:34px;height:34px}
+.tail.t2{left:40px;top:292px;width:20px;height:20px}
+#newwish{position:absolute;right:-14px;bottom:-14px;width:56px;height:56px;border-radius:50%;border:4px solid #3a2a3e;background:#9fd3ff;padding:0;display:flex;align-items:center;justify-content:center}
+#trophies{position:absolute;left:26px;top:108px;height:50px;padding:0 16px 0 8px;border-radius:25px;border:4px solid #3a2a3e;background:#fff6d6;display:flex;align-items:center;gap:6px;font-size:34px;font-weight:800;color:#3a2a3e}
+
+/* ---------- stars ---------- */
+#result{background:rgba(58,42,62,.55);z-index:25}
+.rbox{background:#fff;border:6px solid #3a2a3e;border-radius:40px;padding:36px 44px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.rstars{display:flex;gap:14px}
+.rstars svg{width:130px;height:130px}
+.rstars svg.pop{animation:pop .45s ease-out both}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.pstars{position:absolute;left:0;right:0;top:-26px;display:flex;justify-content:center;gap:2px}
+.pstars svg{width:40px;height:40px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30;transition:opacity .5s}
+
+/* ---------- photo wall ---------- */
+#wall{background:linear-gradient(180deg,#fff6d6,#ffe3ec);justify-content:flex-start;padding-top:40px}
+.wallhead{display:flex;align-items:center;gap:30px}
+#wallback{background:#7ed99a}
+#wallgrid{display:grid;grid-template-columns:repeat(3,230px);gap:44px 22px;overflow-y:auto;max-height:960px;padding:34px 20px 40px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.photo{position:relative;width:230px;height:280px;background:#fff;border:4px solid #3a2a3e;border-radius:18px;box-shadow:0 6px 0 #d9c4ab}
+.photo>svg{width:100%;height:100%;border-radius:14px}
+.pdel{position:absolute;right:-12px;top:-12px;width:48px;height:48px;border-radius:50%;border:3px solid #3a2a3e;background:#ff8a7a;padding:0;display:flex;align-items:center;justify-content:center}
+.empty{font-size:44px;color:#3a2a3e;grid-column:1/-1;text-align:center;margin-top:200px}
+
+/* ---------- are you sure? ---------- */
+#confirm{background:rgba(58,42,62,.6);z-index:40}
+.cbox{background:#fff;border:6px solid #3a2a3e;border-radius:36px;padding:40px 50px;display:flex;flex-direction:column;align-items:center;gap:30px}
+.cq{font-size:60px;font-weight:800;color:#3a2a3e}
+.crow{display:flex;gap:40px}
+.cbtn{width:140px;height:140px;border-radius:50%;border:6px solid #3a2a3e;display:flex;align-items:center;justify-content:center;padding:0}
+.cbtn svg{width:80px;height:80px}
+#yes{background:#7ed99a}
+#no{background:#ff8a7a}
