@@ -75,6 +75,32 @@ function backHair(B){
     : `M68 205 Q68 58 200 58 Q332 58 332 205 L344 ${B} Q306 ${B+12} 282 ${B-12} L118 ${B-12} Q94 ${B+12} 56 ${B} Z`;
 }
 
+// Many small shapes of one color are drawn as one shape: far less work for the iPad.
+const dot = (x, y, r) => `M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+function paintPaths(paint){
+  let o = '', run = '', c = null;
+  for(const p of paint){                   // keep the order, so later colors go on top
+    if(p.c !== c){ if(run) o += `<path d="${run}" fill="${c}"/>`; run = ''; c = p.c; }
+    run += dot(p.x, p.y, 17);
+  }
+  if(run) o += `<path d="${run}" fill="${c}"/>`;
+  return o;
+}
+const SPARK = [[0,-8],[2,-2],[8,0],[2,2],[0,8],[-2,2],[-8,0],[-2,-2]];
+function glitterPaths(glitter){
+  const by = {};
+  for(const g of glitter){
+    const s = +g.s;
+    by[g.c] = (by[g.c]||'') + 'M' + SPARK.map(([a,b])=>`${+(g.x+a*s).toFixed(1)} ${+(g.y+b*s).toFixed(1)}`).join('L') + 'Z';
+  }
+  return Object.keys(by).map(c=>`<path d="${by[c]}" fill="${c}"/>`).join('');
+}
+function dropPath(drops){
+  if(!drops.length) return '';
+  const d = drops.map(d=>`M${d.x} ${d.y-10}Q${d.x+7} ${d.y} ${d.x} ${d.y+5}Q${d.x-7} ${d.y} ${d.x} ${d.y-10}Z`).join('');
+  return `<path d="${d}" fill="#9fd3ff" stroke="#3a8fd0" stroke-width="1.5"/>`;
+}
+
 let maskN = 0;
 export function draw(s){
   const B = hairBottom(s.L);
@@ -95,7 +121,7 @@ export function draw(s){
   if(s.L > 0.05 && s.paint && s.paint.length){
     const id = 'hm' + (++maskN);
     o += `<mask id="${id}" maskUnits="userSpaceOnUse" x="-100" y="-100" width="600" height="700"><g ${fl}><path d="${backHair(B)}" fill="#fff"/></g><circle cx="200" cy="205" r="126" fill="#000"/>${s.L>0.12?`<g ${fl}><path d="${BANGS}" fill="#fff"/></g>`:''}</mask>`;
-    o += `<g mask="url(#${id})">${s.paint.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="17" fill="${p.c}"/>`).join('')}</g>`;
+    o += `<g mask="url(#${id})">${paintPaths(s.paint)}</g>`;
   }
   if(s.L > 0.12 && s.shiny) o += `<path d="M120 104 Q200 72 280 104" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="9" stroke-linecap="round"/><path d="M110 150 Q118 122 132 108" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/>`;
   // face
@@ -126,9 +152,9 @@ export function draw(s){
   if(s.glasses==='heart') o += `<g fill="rgba(255,120,160,.3)" stroke="#e0406f" stroke-width="1.3" stroke-linejoin="round"><path transform="translate(104 186) scale(4.6)" d="${HEART}"/><path transform="translate(204 186) scale(4.6)" d="${HEART}"/></g><path d="M192 208 Q200 200 208 208" fill="none" stroke="#e0406f" stroke-width="6" stroke-linecap="round"/>`;
   if(s.glasses==='sun') o += `<g fill="#241a30" fill-opacity=".88" stroke="#3a2a3e" stroke-width="6"><rect x="104" y="190" width="90" height="62" rx="24"/><rect x="206" y="190" width="90" height="62" rx="24"/></g><path d="M194 210 L206 210" stroke="#3a2a3e" stroke-width="6"/><path d="M118 202 L150 202" stroke="#fff" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/>`;
   // water drops, bubbles, glitter, accessories
-  o += s.drops.map(d=>`<path d="M${d.x} ${d.y-10} Q${d.x+7} ${d.y} ${d.x} ${d.y+5} Q${d.x-7} ${d.y} ${d.x} ${d.y-10}Z" fill="#9fd3ff" stroke="#3a8fd0" stroke-width="1.5"/>`).join('');
+  o += dropPath(s.drops);
   o += s.bubbles.map(b=>`<circle cx="${b.x}" cy="${b.y}" r="${b.r}" fill="#fff" fill-opacity=".85" stroke="#b9d8f0" stroke-width="2"/><circle cx="${b.x-b.r/3}" cy="${b.y-b.r/3}" r="${b.r/4}" fill="#fff"/>`).join('');
-  o += s.glitter.map(g=>`<path transform="translate(${g.x} ${g.y}) scale(${g.s})" d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2Z" fill="${g.c}"/>`).join('');
+  o += glitterPaths(s.glitter);
   o += s.acc.map(accSVG).join('');
   o += hatSVG(s.hat);
   return o;

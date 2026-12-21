@@ -1,7 +1,7 @@
 // Hair Salon: a game by Amelia. Phase 1, the salon.
-import {KINDS, fresh, draw, hairBottom, starSVG, ACC_ICONS, GLASSES_ICONS} from './draw.js?v=3';
-import {wake, beep, noise, throttled} from './sound.js?v=3';
-import * as store from './storage.js?v=3';
+import {KINDS, fresh, draw, hairBottom, starSVG, ACC_ICONS, GLASSES_ICONS} from './draw.js?v=4';
+import {wake, beep, noise, throttled, sleepAudio} from './sound.js?v=4';
+import * as store from './storage.js?v=4';
 
 const $ = id => document.getElementById(id);
 const wrap = $('wrap'), cust = $('cust'), fx = $('fx');
@@ -18,21 +18,28 @@ fit();
 /* ---------- the customer in the chair ---------- */
 let S = fresh('girl');
 function render(){ cust.innerHTML = draw(S); }
+// While dragging, many pointer events arrive per screen refresh: redraw only once per frame.
+let renderQueued = false;
+function requestRender(){
+  if(renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(()=>{ renderQueued = false; render(); });
+}
 
 /* ---------- falling hair bits ---------- */
 let bits = [];
+// The animation only runs while bits are falling, so the iPad can rest otherwise.
+let fxRunning = false;
 function spawnBits(x, y){
-  for(let i=0;i<3;i++) bits.push({x:x+(Math.random()*30-15), y, vx:Math.random()*2-1, vy:Math.random()*2, r:Math.random()*40-20, c:S.hair, life:60});
+  if(bits.length < 120) for(let i=0;i<3;i++) bits.push({x:x+(Math.random()*30-15), y, vx:Math.random()*2-1, vy:Math.random()*2, r:Math.random()*40-20, c:S.hair, life:60});
+  if(!fxRunning){ fxRunning = true; requestAnimationFrame(fxLoop); }
 }
 function fxLoop(){
-  if(bits.length){
-    bits.forEach(b=>{ b.x+=b.vx; b.y+=b.vy; b.vy+=.35; b.r+=3; b.life--; });
-    bits = bits.filter(b=>b.life>0 && b.y<520);
-    fx.innerHTML = bits.map(b=>`<path d="M-8 0 Q0 -4 8 0" transform="translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.r.toFixed(0)})" stroke="${b.c}" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('');
-  } else if(fx.innerHTML) fx.innerHTML = '';
-  requestAnimationFrame(fxLoop);
+  bits.forEach(b=>{ b.x+=b.vx; b.y+=b.vy; b.vy+=.35; b.r+=3; b.life--; });
+  bits = bits.filter(b=>b.life>0 && b.y<520);
+  fx.innerHTML = bits.map(b=>`<path d="M-8 0 Q0 -4 8 0" transform="translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.r.toFixed(0)})" stroke="${b.c}" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('');
+  if(bits.length) requestAnimationFrame(fxLoop); else fxRunning = false;
 }
-requestAnimationFrame(fxLoop);
 
 /* ---------- Amelia's toolbar (top to bottom, keys 1-9 and 0) ---------- */
 const RIGHT = [
@@ -218,7 +225,7 @@ function apply(p, first){
     }
   }
   S.funny = false;
-  render();
+  requestRender();
 }
 
 let down = null;   // {id, x, y, t, travel} while a finger or mouse button is down
@@ -260,6 +267,8 @@ function growStep(){
   if(S.L < 1.6){ S.L = Math.min(1.6, S.L + (S.L===0? 0.15 : 0.06)); S.funny = false; render(); beep(300+S.L*400,.06,'sine',.07); }
 }
 function stopGrow(){ clearInterval(growTimer); growTimer = null; }
+// When the game goes to the background, stop everything that ticks.
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden){ stopGrow(); down = null; sleepAudio(); } });
 $('grow').addEventListener('pointerdown', e=>{ e.preventDefault(); wake(); growStep(); stopGrow(); growTimer = setInterval(growStep, 110); });
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>$('grow').addEventListener(ev, stopGrow));
 
@@ -355,21 +364,39 @@ $('snap').addEventListener('click', snap);
 
 /* ---------- photo wall ---------- */
 const BGS = ['#ffe3ec','#e6f2ff','#e6f7ea','#fff6d6','#f1e4ff'];
+// Photos are drawn only when they scroll into view, so a full wall opens fast.
+const photoOf = new WeakMap();
+let undrawn = [];
+// Draw the photos that are on screen (or nearly), and leave the rest for later.
+function drawVisible(){
+  if(!undrawn.length) return;
+  const box = $('wallgrid').getBoundingClientRect(), pad = 400;
+  undrawn = undrawn.filter(svg=>{
+    const r = svg.getBoundingClientRect();
+    if(r.bottom < box.top - pad || r.top > box.bottom + pad) return true;
+    svg.innerHTML = draw(photoOf.get(svg).s);
+    return false;
+  });
+}
+$('wallgrid').addEventListener('scroll', drawVisible, {passive:true});
 function showWall(){
-  const g = $('wallgrid'); g.innerHTML = '';
+  const g = $('wallgrid'); g.innerHTML = ''; undrawn = [];
   if(!photos.length) g.innerHTML = '<div class="empty">No photos yet. Tap the green check to take one!</div>';
   photos.slice().reverse().forEach(p=>{
     const d = document.createElement('div'); d.className = 'photo';
     d.innerHTML = (typeof p.stars === 'number' ? `<div class="pstars">${[0,1,2].map(i=>starSVG(i < p.stars)).join('')}</div>` : '')
-      + `<svg viewBox="-20 -100 440 560" style="background:${BGS[(p.id||0)%BGS.length]}">${draw(p.s)}</svg>
+      + `<svg class="pic" viewBox="-20 -100 440 560" style="background:${BGS[(p.id||0)%BGS.length]}"></svg>
       <button class="pdel" aria-label="Delete this photo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3a2a3e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></svg></button>`;
     d.querySelector('.pdel').addEventListener('click', ()=>ask('Delete this photo?', ()=>{
+      const keep = g.scrollTop;
       store.deletePhoto(photos, p.id).catch(err=>console.warn('Could not delete photo', err));
-      showWall();
+      showWall(); g.scrollTop = keep; drawVisible();
     }));
     g.appendChild(d);
+    const svg = d.querySelector('.pic'); photoOf.set(svg, p); undrawn.push(svg);
   });
   $('wall').classList.add('show');
+  drawVisible();
 }
 $('wallbtn').addEventListener('click', ()=>{ beep(660,.08,'triangle'); hidePanels(); showWall(); });
 $('wallback').addEventListener('click', ()=>$('wall').classList.remove('show'));

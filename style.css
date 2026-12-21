@@ -119,7 +119,7 @@ h1{margin:0;font-size:110px;line-height:1;color:#e0406f;text-shadow:0 6px 0 #fff
 #wallback{background:#7ed99a}
 #wallgrid{display:grid;grid-template-columns:repeat(3,230px);gap:44px 22px;overflow-y:auto;max-height:960px;padding:34px 20px 40px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .photo{position:relative;width:230px;height:280px;background:#fff;border:4px solid #3a2a3e;border-radius:18px;box-shadow:0 6px 0 #d9c4ab}
-.photo>svg{width:100%;height:100%;border-radius:14px}
+.photo>.pic{width:100%;height:100%;border-radius:14px}
 .pdel{position:absolute;right:-12px;top:-12px;width:48px;height:48px;border-radius:50%;border:3px solid #3a2a3e;background:#ff8a7a;padding:0;display:flex;align-items:center;justify-content:center}
 .empty{font-size:44px;color:#3a2a3e;grid-column:1/-1;text-align:center;margin-top:200px}
 
